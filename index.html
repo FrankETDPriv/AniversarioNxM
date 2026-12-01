@@ -170,15 +170,15 @@ Quiero que guardes este pequeño presente en lo más profundo de tu corazón, pu
       </div>
     </section>
 
-    <!-- 4. MINIJUEGO: BACKROOMS DEL GATITO -->
+<!-- 4. MINIJUEGO: BACKROOMS DEL GATITO -->
     <section class="screen-section" data-section="3">
       <div class="glass-card game-wrap reveal">
-        <span class="subtitle">Encuentra los 4 dígitos y escapa</span>
+        <span class="subtitle">Repara los 4 generadores y escapa</span>
         <h2>Backrooms: Nivel 0</h2>
 
         <div class="hud">
-          <span>Sala: <b id="br-room">Pasillo Amarillo</b></span>
-          <span>Dígitos: <b id="br-digits">_ _ _ _</b></span>
+          <span>Sala: <b id="br-room">1. Pasillo Inicial</b></span>
+          <span>Código: <b id="br-digits">_ _ _ _</b></span>
           <span>Estado: <b id="br-status">Seguro</b></span>
           <button id="btn-play-game" class="tab-btn" onclick="iniciarJuego()">Jugar</button>
         </div>
@@ -186,7 +186,21 @@ Quiero que guardes este pequeño presente en lo más profundo de tu corazón, pu
         <div class="br-stage-wrap">
           <canvas id="gameCanvas" width="720" height="340"></canvas>
 
-          <!-- PANEL DE CÓDIGO DE SALIDA (Se abre al interactuar con la puerta de salida) -->
+          <!-- MINIJUEGO DE UNIR CABLES (GENERADOR) -->
+          <div id="br-wires-modal" class="br-wires-modal" style="display: none;">
+            <div class="br-keypad-header">
+              <span id="br-wires-title">GENERADOR #1 · CONECTA LOS CABLES</span>
+              <button type="button" class="br-keypad-close" onclick="cerrarMinijuegoCables()">&times;</button>
+            </div>
+            <p class="br-wires-hint">Haz clic en un conector izquierdo y luego en su par derecho</p>
+            <div class="br-wires-board">
+              <svg id="br-wires-svg" viewBox="0 0 260 176"></svg>
+              <div id="br-wires-left" class="br-wires-col"></div>
+              <div id="br-wires-right" class="br-wires-col"></div>
+            </div>
+          </div>
+
+          <!-- PANEL DE CÓDIGO DE SALIDA (KEYPAD) -->
           <div id="br-keypad" class="br-keypad" style="display: none;">
             <div class="br-keypad-header">
               <span>CERRADURA DE SALIDA</span>
@@ -210,9 +224,8 @@ Quiero que guardes este pequeño presente en lo más profundo de tu corazón, pu
           </div>
         </div>
 
-        <!-- CONTROLES RÁPIDOS (Útiles también en táctil o con clic) -->
         <div class="br-controls-bar">
-          <span class="game-tip"><b>A / D</b> o <b>Flechas</b>: Caminar · <b>E</b> o <b>Clic en objeto</b>: Revisar / Esconderse</span>
+          <span class="game-tip"><b>W A S D</b>: Moverse / Profundidad · <b>E</b> o <b>Clic</b>: Reparar generador / Esconderse</span>
           <button type="button" class="tab-btn br-action-btn" onclick="ejecutarAccionCercana()">Interactuar [E]</button>
         </div>
 
