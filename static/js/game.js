@@ -5,6 +5,40 @@
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 
+// --- SPRITES DEL GATITO (8 FRAMES IDLE + LISTO PARA WALK) ---
+const RUTAS_IDLE = [
+  'static/images/gato/idle_1.png',
+  'static/images/gato/idle_2.png',
+  'static/images/gato/idle_3.png',
+  'static/images/gato/idle_4.png',
+  'static/images/gato/idle_5.png',
+  'static/images/gato/idle_6.png',
+  'static/images/gato/idle_7.png',
+  'static/images/gato/idle_8.png'
+];
+
+// Cuando tengas los frames de caminar, añade aquí sus rutas:
+const RUTAS_WALK = [];
+
+const spritesGato = {
+  idle: [],
+  walk: [],
+  fpsIdle: 8,   // Velocidad de animación parado (8 frames por segundo)
+  fpsWalk: 12,  // Velocidad de animación caminando cuando la agregues
+  altoDeseado: 64 // Altura en píxeles del gatito dentro del escenario
+};
+
+function cargarSpritesGato(rutas, destino) {
+  rutas.forEach(src => {
+    const img = new Image();
+    img.src = src;
+    destino.push(img);
+  });
+}
+
+cargarSpritesGato(RUTAS_IDLE, spritesGato.idle);
+cargarSpritesGato(RUTAS_WALK, spritesGato.walk);
+
 // --- CONFIGURACIÓN GENERAL ---
 const SUELO_Y = 278;
 const VELOCIDAD_GATO = 190;
@@ -159,7 +193,7 @@ function construirEscenarios() {
       tonoPared: '#b89f4d',
       tonoFranja: '#8f7932',
       decoracionExtra: [
-        { tipo: 'puerta_pared', x: 355, y: 118 }, // Puerta imposible flotando en la pared
+        { tipo: 'puerta_pared', x: 355, y: 118 },
         { tipo: 'reloj_sin_agujas', x: 175, y: 74 }
       ],
       puertas: [
@@ -179,8 +213,8 @@ function construirEscenarios() {
       tonoPared: '#b09746',
       tonoFranja: '#826e2d',
       decoracionExtra: [
-        { tipo: 'silla_techo', x: 260, y: 12 }, // Silla pegada boca abajo en el techo
-        { tipo: 'silla_techo', x: 470, y: 12 }, // Otra silla en el techo
+        { tipo: 'silla_techo', x: 260, y: 12 },
+        { tipo: 'silla_techo', x: 470, y: 12 },
         { tipo: 'silla_fondo', x: 185 },
         { tipo: 'silla_fondo', x: 245 },
         { tipo: 'silla_fondo', x: 305 },
@@ -204,7 +238,7 @@ function construirEscenarios() {
       tonoPared: '#a89044',
       tonoFranja: '#786526',
       decoracionExtra: [
-        { tipo: 'maniqui_techo', x: 340, y: 10 }, // Maniquí invertido colgando del techo
+        { tipo: 'maniqui_techo', x: 340, y: 10 },
         { tipo: 'espejo_roto', x: 455, y: 125 }
       ],
       puertas: [
@@ -218,15 +252,15 @@ function construirEscenarios() {
       ]
     },
 
-    // SALA 3: CUARTO INVERTIDO (MUEBLES INCRUSTADOS EN PARED Y TECHO)
+    // SALA 3: CUARTO INVERTIDO
     {
       id: 3,
       nombre: '4. Cuarto Invertido',
       tonoPared: '#9e883f',
       tonoFranja: '#6e5d24',
       decoracionExtra: [
-        { tipo: 'mesa_techo', x: 240, y: 12 },   // Escritorio boca abajo en el techo
-        { tipo: 'lampara_techo', x: 495, y: 12 }, // Lámpara de pie colgando invertida
+        { tipo: 'mesa_techo', x: 240, y: 12 },
+        { tipo: 'lampara_techo', x: 495, y: 12 },
         { tipo: 'reloj_sin_agujas', x: 365, y: 82 }
       ],
       puertas: [
@@ -261,7 +295,7 @@ function construirEscenarios() {
       ]
     },
 
-    // SALA 5: ALMACÉN INFINITO (CAJAS REPETIDAS HASTA EL TECHO)
+    // SALA 5: ALMACÉN INFINITO
     {
       id: 5,
       nombre: '6. Almacén Infinito',
@@ -306,7 +340,7 @@ function construirEscenarios() {
     }
   ];
 
-  // Repartir los 4 dígitos aleatoriamente en 4 objetos distintos a lo largo de las 7 salas
+  // Repartir los 4 dígitos aleatoriamente en 4 objetos distintos
   const todosLosObjetos = salas.flatMap(s => s.objetos);
   const mezclados = [...todosLosObjetos].sort(() => Math.random() - 0.5);
 
@@ -795,7 +829,7 @@ function renderizarEscena(dt) {
     ctx.fillRect(lx - 38, 4, 76, 7);
   });
 
-  // 3. Decoración extraña / liminal de fondo (muebles en techo, puertas en pared, repeticiones)
+  // 3. Decoración extraña / liminal de fondo
   if (sala.decoracionExtra) {
     sala.decoracionExtra.forEach(dec => dibujarDecoracionLiminal(dec));
   }
@@ -814,7 +848,7 @@ function renderizarEscena(dt) {
   // 6. Objetos interactivos de la habitación
   sala.objetos.forEach(obj => dibujarObjeto(obj));
 
-  // 7. Gatito
+  // 7. Gatito (animación por frames de imagen)
   if (!gato.escondidoEn) {
     dibujarGatitoBackrooms(gato.x, gato.y, gato.dir, gato.caminando);
   } else {
@@ -824,7 +858,7 @@ function renderizarEscena(dt) {
   // 8. Ondas rojas sobre la cabeza del gatito (6 segundos)
   if (gato.ondasActivas && estadoJuego === 'jugando') {
     const anclaX = gato.escondidoEn ? gato.escondidoEn.x : gato.x;
-    const anclaY = gato.escondidoEn ? SUELO_Y - gato.escondidoEn.h - 14 : gato.y - 54;
+    const anclaY = gato.escondidoEn ? SUELO_Y - gato.escondidoEn.h - 14 : gato.y - spritesGato.altoDeseado - 6;
     dibujarOndasRojas(anclaX, anclaY, gato.contadorOndas);
   }
 
@@ -891,16 +925,13 @@ function renderizarEscena(dt) {
 function dibujarDecoracionLiminal(dec) {
   ctx.save();
   if (dec.tipo === 'silla_techo') {
-    // Silla pegada boca abajo en el techo
     ctx.translate(dec.x, dec.y + 42);
     ctx.scale(1, -1);
     dibujarSiluetaSilla(0, 0, '#4d3720');
   } else if (dec.tipo === 'silla_fondo') {
-    // Fila de sillas idénticas en segundo plano
     ctx.globalAlpha = 0.72;
     dibujarSiluetaSilla(dec.x, SUELO_Y - 52, '#573f26');
   } else if (dec.tipo === 'mesa_techo') {
-    // Escritorio invertido colgando del techo
     ctx.translate(dec.x, dec.y + 44);
     ctx.scale(1, -1);
     ctx.fillStyle = '#4a351e';
@@ -908,7 +939,6 @@ function dibujarDecoracionLiminal(dec) {
     ctx.fillRect(-32, 9, 7, 35);
     ctx.fillRect(25, 9, 7, 35);
   } else if (dec.tipo === 'lampara_techo') {
-    // Lámpara de pie colgando boca abajo del techo
     ctx.translate(dec.x, dec.y + 68);
     ctx.scale(1, -1);
     ctx.fillStyle = '#3d2d1a';
@@ -923,12 +953,10 @@ function dibujarDecoracionLiminal(dec) {
     ctx.closePath();
     ctx.fill();
   } else if (dec.tipo === 'maniqui_techo') {
-    // Maniquí colgando invertido del techo
     ctx.translate(dec.x, dec.y + 84);
     ctx.scale(1, -1);
     dibujarSiluetaManiqui(0, 84, false);
   } else if (dec.tipo === 'puerta_pared') {
-    // Puerta imposible flotando a mitad de pared sin escaleras
     ctx.fillStyle = '#3d2f18';
     ctx.fillRect(dec.x - 22, dec.y, 44, 86);
     ctx.fillStyle = '#574222';
@@ -938,7 +966,6 @@ function dibujarDecoracionLiminal(dec) {
     ctx.arc(dec.x + 11, dec.y + 46, 2.5, 0, Math.PI * 2);
     ctx.fill();
   } else if (dec.tipo === 'reloj_sin_agujas') {
-    // Reloj de pared blanco sin manecillas
     ctx.fillStyle = '#ece6d5';
     ctx.beginPath();
     ctx.arc(dec.x, dec.y, 18, 0, Math.PI * 2);
@@ -947,7 +974,6 @@ function dibujarDecoracionLiminal(dec) {
     ctx.lineWidth = 3;
     ctx.stroke();
   } else if (dec.tipo === 'espejo_roto') {
-    // Espejo oscuro con grietas
     ctx.fillStyle = '#2b3336';
     ctx.fillRect(dec.x - 22, dec.y - 34, 44, 68);
     ctx.strokeStyle = '#5c4628';
@@ -963,7 +989,6 @@ function dibujarDecoracionLiminal(dec) {
     ctx.lineTo(dec.x + 16, dec.y - 8);
     ctx.stroke();
   } else if (dec.tipo === 'torre_cajas') {
-    // Pilas infinitas de cajas idénticas hasta el techo
     for (let cy = SUELO_Y - 38; cy > -20; cy -= 38) {
       ctx.fillStyle = '#7d613d';
       ctx.fillRect(dec.x - 22, cy, 44, 38);
@@ -977,13 +1002,10 @@ function dibujarDecoracionLiminal(dec) {
 
 function dibujarSiluetaSilla(x, topY, color) {
   ctx.fillStyle = color;
-  // Respaldo
   ctx.fillRect(x - 14, topY, 5, 32);
   ctx.fillRect(x - 14, topY + 4, 24, 5);
   ctx.fillRect(x - 14, topY + 14, 24, 5);
-  // Asiento
   ctx.fillRect(x - 14, topY + 28, 28, 5);
-  // Patas
   ctx.fillRect(x - 14, topY + 33, 5, 19);
   ctx.fillRect(x + 9, topY + 33, 5, 19);
 }
@@ -993,21 +1015,17 @@ function dibujarSiluetaManiqui(x, baseY, inclinado = false) {
   ctx.translate(x, baseY);
   if (inclinado) ctx.rotate(0.14);
 
-  // Pedestal
   ctx.fillStyle = '#3b332b';
   ctx.fillRect(-16, -6, 32, 6);
 
-  // Poste metálico
   ctx.fillStyle = '#6e685f';
   ctx.fillRect(-2, -36, 4, 30);
 
-  // Torso articulado beige pálido
   ctx.fillStyle = '#d9cbb8';
   ctx.beginPath();
   ctx.ellipse(0, -54, 11, 20, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Brazos articulados rígidos
   ctx.strokeStyle = '#c4b49f';
   ctx.lineWidth = 5;
   ctx.lineCap = 'round';
@@ -1018,7 +1036,6 @@ function dibujarSiluetaManiqui(x, baseY, inclinado = false) {
   ctx.lineTo(17, -45);
   ctx.stroke();
 
-  // Cuello y cabeza lisa sin rostro
   ctx.fillStyle = '#d9cbb8';
   ctx.fillRect(-3, -78, 6, 6);
   ctx.beginPath();
@@ -1081,7 +1098,6 @@ function dibujarObjeto(obj) {
     ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
     ctx.fillRect(x + 14, y + 10, obj.w - 28, obj.h - 10);
   } else if (obj.tipo === 'mesa_pared') {
-    // Mesa incrustada horizontalmente saliendo de la pared
     ctx.fillStyle = '#5c4328';
     ctx.fillRect(x, y + 14, obj.w, 10);
     ctx.fillRect(x + 10, y, 8, 14);
@@ -1121,7 +1137,6 @@ function dibujarObjeto(obj) {
     ctx.strokeStyle = '#5c4328';
     ctx.lineWidth = 3;
     ctx.strokeRect(-obj.w / 2, -obj.h / 2, obj.w, obj.h);
-    // Ojo pintado en el cuadro que sigue al gato
     const miradaX = Math.max(-6, Math.min(6, (gato.x - obj.x) * 0.03));
     ctx.fillStyle = '#ede4d3';
     ctx.beginPath();
@@ -1141,7 +1156,6 @@ function dibujarObjeto(obj) {
     ctx.fillRect(x + 12, y + 4, obj.w - 24, 15);
   }
 
-  // Destello dorado sutil si aún no ha sido revisado
   if (!obj.revisado && estadoJuego === 'jugando') {
     const brillo = 0.45 + Math.sin(tiempoGlobal * 5) * 0.35;
     const indicatorY = y - 10;
@@ -1153,66 +1167,70 @@ function dibujarObjeto(obj) {
   ctx.restore();
 }
 
+// --- RENDERIZADO DEL GATITO CON TUS 8 FRAMES DE IMAGEN ---
 function dibujarGatitoBackrooms(x, y, dir, caminando) {
   ctx.save();
-  const rebote = caminando ? Math.abs(Math.sin(tiempoGlobal * 14)) * 3.5 : Math.sin(tiempoGlobal * 3) * 1;
-  ctx.translate(x, y - 22 - rebote);
 
+  // Sombra en el suelo bajo el gatito
   ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
   ctx.beginPath();
-  ctx.ellipse(0, 22 + rebote, 17, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y, 18, 5, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.scale(dir, 1);
+  // Usar sprites de walk si existen y está caminando; si no, usar los 8 frames de idle
+  const usarWalk = caminando && spritesGato.walk.length > 0;
+  const listaFrames = usarWalk ? spritesGato.walk : spritesGato.idle;
+  const fps = usarWalk ? spritesGato.fpsWalk : spritesGato.fpsIdle;
 
-  ctx.strokeStyle = '#e2be8d';
-  ctx.lineWidth = 4;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(-12, 8);
-  ctx.quadraticCurveTo(-24, -2 + Math.sin(tiempoGlobal * 6) * 4, -20, -12);
-  ctx.stroke();
+  const indiceFrame = listaFrames.length > 0
+    ? Math.floor(tiempoGlobal * fps) % listaFrames.length
+    : 0;
+  const frameActual = listaFrames[indiceFrame];
+
+  // Si la imagen ya cargó correctamente, dibujarla
+  if (frameActual && frameActual.complete && frameActual.naturalWidth > 0) {
+    // Pequeño balanceo vertical opcional mientras aún no agregas los frames de walk
+    const reboteProvisional = (caminando && !usarWalk) ? Math.abs(Math.sin(tiempoGlobal * 14)) * 3 : 0;
+
+    const escala = spritesGato.altoDeseado / frameActual.naturalHeight;
+    const anchoDibujo = frameActual.naturalWidth * escala;
+    const altoDibujo = spritesGato.altoDeseado;
+
+    ctx.translate(x, y - reboteProvisional);
+    ctx.scale(dir, 1);
+    ctx.imageSmoothingEnabled = false; // Mantiene nitidez si es pixel art (pon true si es arte suave)
+    ctx.drawImage(
+      frameActual,
+      -anchoDibujo / 2,
+      -altoDibujo + 4, // +4 para apoyar bien las patitas sobre la alfombra
+      anchoDibujo,
+      altoDibujo
+    );
+    ctx.restore();
+    return;
+  }
+
+  // Respaldo vectorial automático si alguna ruta de imagen aún no carga
+  const rebote = caminando ? Math.abs(Math.sin(tiempoGlobal * 14)) * 3.5 : Math.sin(tiempoGlobal * 3) * 1;
+  ctx.translate(x, y - 22 - rebote);
+  ctx.scale(dir, 1);
 
   ctx.fillStyle = '#e2be8d';
   ctx.beginPath();
   ctx.ellipse(-2, 8, 14, 11, 0, 0, Math.PI * 2);
   ctx.fill();
-
-  const paso = caminando ? Math.sin(tiempoGlobal * 14) * 4 : 0;
-  ctx.fillRect(-10 + paso, 15, 5, 7);
-  ctx.fillRect(4 - paso, 15, 5, 7);
-
   ctx.beginPath();
   ctx.arc(6, -5, 14, 0, Math.PI * 2);
   ctx.fill();
-
   ctx.beginPath();
-  ctx.moveTo(-4, -14);
-  ctx.lineTo(-1, -26);
-  ctx.lineTo(5, -17);
-  ctx.fill();
-
+  ctx.moveTo(-4, -14); ctx.lineTo(-1, -26); ctx.lineTo(5, -17); ctx.fill();
   ctx.beginPath();
-  ctx.moveTo(8, -17);
-  ctx.lineTo(14, -26);
-  ctx.lineTo(17, -14);
-  ctx.fill();
+  ctx.moveTo(8, -17); ctx.lineTo(14, -26); ctx.lineTo(17, -14); ctx.fill();
 
   ctx.fillStyle = '#1c120c';
   ctx.beginPath();
   ctx.arc(3, -6, 2.2, 0, Math.PI * 2);
   ctx.arc(13, -6, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(2.5, -6.8, 0.8, 0, Math.PI * 2);
-  ctx.arc(12.5, -6.8, 0.8, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#e07a5f';
-  ctx.beginPath();
-  ctx.arc(9, -2, 1.8, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();
